@@ -1,9 +1,8 @@
 package fuzs.strawstatues.common.client;
 
 import fuzs.puzzleslib.common.api.client.core.v1.ClientModConstructor;
-import fuzs.puzzleslib.common.api.client.core.v1.context.EntityRenderersContext;
+import fuzs.puzzleslib.common.api.client.core.v1.context.BuiltInClientContentContext;
 import fuzs.puzzleslib.common.api.client.core.v1.context.LayerDefinitionsContext;
-import fuzs.puzzleslib.common.api.client.core.v1.context.MenuScreensContext;
 import fuzs.puzzleslib.common.api.client.event.v1.entity.player.InteractionInputEvents;
 import fuzs.puzzleslib.common.api.client.gui.v2.tooltip.ItemTooltipRegistry;
 import fuzs.puzzleslib.common.api.event.v1.core.EventResult;
@@ -24,6 +23,7 @@ import fuzs.strawstatues.common.client.entity.ClientStrawStatue;
 import fuzs.strawstatues.common.client.gui.screens.StrawStatueModelPartsScreen;
 import fuzs.strawstatues.common.client.gui.screens.StrawStatuePositionScreen;
 import fuzs.strawstatues.common.client.gui.screens.StrawStatueTexturesScreen;
+import fuzs.strawstatues.common.client.model.BabyModelTransform;
 import fuzs.strawstatues.common.client.model.geom.ModModelLayers;
 import fuzs.strawstatues.common.client.renderer.entity.StrawStatueRenderer;
 import fuzs.strawstatues.common.init.ModRegistry;
@@ -33,17 +33,18 @@ import fuzs.strawstatues.common.world.inventory.data.StrawStatuePosePartMutators
 import fuzs.strawstatues.common.world.inventory.data.StrawStatueScreenTypes;
 import fuzs.strawstatues.common.world.inventory.data.StrawStatueStyleOptions;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.LayerDefinitions;
 import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.model.geom.builders.MeshTransformer;
 import net.minecraft.client.model.player.PlayerCapeModel;
 import net.minecraft.client.model.player.PlayerEarsModel;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.model.EquipmentAssetManager;
 import net.minecraft.client.resources.model.EquipmentClientInfo;
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EntityType;
@@ -57,12 +58,14 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 
 import java.util.List;
+import java.util.Set;
 
 /**
  * Some lambdas / method references in this class are problematic for javac and / or Mercury. They need to be kept as
  * they are.
  */
 public class StrawStatuesClient implements ClientModConstructor {
+    private static final MeshTransformer BABY_TRANSFORMER = new BabyModelTransform(true, 16.0F, 0.0F, 2.0F, 2.0F, 24.0F, Set.of("head"));
 
     @Override
     public void onConstructMod() {
@@ -161,17 +164,13 @@ public class StrawStatuesClient implements ClientModConstructor {
 
     @SuppressWarnings("Convert2MethodRef")
     @Override
-    public void onRegisterMenuScreens(MenuScreensContext context) {
-        context.registerMenuScreen(ModRegistry.STRAW_STATUE_MENU_TYPE.value(),
+    public void onRegisterBuiltInClientContent(BuiltInClientContentContext context) {
+        context.registerMenuScreen(ModRegistry.STRAW_STATUE_MENU_TYPE,
                 (StatueMenu menu, Inventory inventory, Component component) -> StatueScreenFactory.createLastScreenType(
                         menu,
                         inventory,
                         component));
-    }
-
-    @Override
-    public void onRegisterEntityRenderers(EntityRenderersContext context) {
-        context.registerEntityRenderer((EntityType<ClientStrawStatue>) (EntityType<?>) ModRegistry.STRAW_STATUE_ENTITY_TYPE.value(),
+        context.registerEntityRenderer((Holder.Reference<EntityType<ClientStrawStatue>>) (Holder.Reference<?>) ModRegistry.STRAW_STATUE_ENTITY_TYPE,
                 StrawStatueRenderer::new);
     }
 
@@ -197,31 +196,31 @@ public class StrawStatuesClient implements ClientModConstructor {
         context.registerLayerDefinition(ModModelLayers.STRAW_STATUE_EARS, PlayerEarsModel::createEarsLayer);
         context.registerLayerDefinition(ModModelLayers.STRAW_STATUE_BABY, () -> {
             return LayerDefinition.create(PlayerModel.createMesh(CubeDeformation.NONE, false), 64, 64)
-                    .apply(HumanoidModel.BABY_TRANSFORMER);
+                    .apply(BABY_TRANSFORMER);
         });
         context.registerArmorDefinition(ModModelLayers.STRAW_STATUE_BABY_ARMOR,
                 () -> PlayerModel.createArmorMeshSet(LayerDefinitions.INNER_ARMOR_DEFORMATION,
                         LayerDefinitions.OUTER_ARMOR_DEFORMATION).map((MeshDefinition meshDefinition) -> {
                     return LayerDefinition.create(meshDefinition, 64, 32);
                 }).map((LayerDefinition layerDefinition) -> {
-                    return layerDefinition.apply(HumanoidModel.BABY_TRANSFORMER);
+                    return layerDefinition.apply(BABY_TRANSFORMER);
                 }));
         context.registerLayerDefinition(ModModelLayers.STRAW_STATUE_BABY_SLIM, () -> {
             return LayerDefinition.create(PlayerModel.createMesh(CubeDeformation.NONE, true), 64, 64)
-                    .apply(HumanoidModel.BABY_TRANSFORMER);
+                    .apply(BABY_TRANSFORMER);
         });
         context.registerArmorDefinition(ModModelLayers.STRAW_STATUE_BABY_SLIM_ARMOR,
                 () -> PlayerModel.createArmorMeshSet(LayerDefinitions.INNER_ARMOR_DEFORMATION,
                         LayerDefinitions.OUTER_ARMOR_DEFORMATION).map((MeshDefinition meshDefinition) -> {
                     return LayerDefinition.create(meshDefinition, 64, 32);
                 }).map((LayerDefinition layerDefinition) -> {
-                    return layerDefinition.apply(HumanoidModel.BABY_TRANSFORMER);
+                    return layerDefinition.apply(BABY_TRANSFORMER);
                 }));
         context.registerLayerDefinition(ModModelLayers.STRAW_STATUE_BABY_CAPE, () -> {
-            return PlayerCapeModel.createCapeLayer().apply(HumanoidModel.BABY_TRANSFORMER);
+            return PlayerCapeModel.createCapeLayer().apply(BABY_TRANSFORMER);
         });
         context.registerLayerDefinition(ModModelLayers.STRAW_STATUE_BABY_EARS, () -> {
-            return PlayerEarsModel.createEarsLayer().apply(HumanoidModel.BABY_TRANSFORMER);
+            return PlayerEarsModel.createEarsLayer().apply(BABY_TRANSFORMER);
         });
     }
 }

@@ -4,25 +4,13 @@ import fuzs.puzzleslib.common.api.core.v1.ModConstructor;
 import fuzs.puzzleslib.common.api.core.v1.context.EntityAttributesContext;
 import fuzs.puzzleslib.common.api.core.v1.context.PayloadTypesContext;
 import fuzs.puzzleslib.common.api.event.v1.BuildCreativeModeTabContentsCallback;
-import fuzs.statuemenus.common.api.v1.world.inventory.data.StatuePose;
 import fuzs.strawstatues.common.init.ModRegistry;
 import fuzs.strawstatues.common.network.client.*;
-import fuzs.strawstatues.common.world.entity.decoration.StrawStatue;
 import fuzs.strawstatues.common.world.inventory.data.StrawStatueStyleOptions;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.core.dispenser.BlockSource;
-import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.PostSpawnProcessor;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.DispenserBlock;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -51,25 +39,6 @@ public class StrawStatues implements ModConstructor {
     @Override
     public void onCommonSetup() {
         StrawStatueStyleOptions.bootstrap();
-        DispenserBlock.registerBehavior(ModRegistry.STRAW_STATUE_ITEM.value(), new DefaultDispenseItemBehavior() {
-            @Override
-            public ItemStack execute(BlockSource blockSource, ItemStack itemStack) {
-                Direction direction = blockSource.state().getValue(DispenserBlock.FACING);
-                BlockPos blockPos = blockSource.pos().relative(direction);
-                ServerLevel serverLevel = blockSource.level();
-                PostSpawnProcessor<StrawStatue> postSpawnConfig = EntityType.appendDefaultStackConfig((StrawStatue strawStatue) -> {
-                    strawStatue.setYRot(direction.toYRot());
-                    StatuePose.randomValue().applyToEntity(strawStatue);
-                }, serverLevel, itemStack, null);
-                StrawStatue strawStatue = ModRegistry.STRAW_STATUE_ENTITY_TYPE.value()
-                        .spawn(serverLevel, postSpawnConfig, blockPos, EntitySpawnReason.DISPENSER, false, false);
-                if (strawStatue != null) {
-                    itemStack.shrink(1);
-                }
-
-                return itemStack;
-            }
-        });
     }
 
     @Override

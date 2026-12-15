@@ -650,19 +650,20 @@ public class StrawStatue extends Mannequin implements StatueEntity {
 
     @Override
     public Fallsounds getFallSounds() {
-        return new Fallsounds(SoundEvents.GRASS_FALL, SoundEvents.GRASS_FALL);
+        return new Fallsounds(SoundEvents.GRASS.fallSound().orElseThrow().value(),
+                SoundEvents.GRASS.fallSound().orElseThrow().value());
     }
 
     @Override
     @Nullable
     protected SoundEvent getHurtSound(DamageSource damageSource) {
-        return SoundEvents.GRASS_HIT;
+        return SoundEvents.GRASS.hitSound().orElseThrow().value();
     }
 
     @Override
     @Nullable
     protected SoundEvent getDeathSound() {
-        return SoundEvents.GRASS_BREAK;
+        return SoundEvents.GRASS.breakSound().orElseThrow().value();
     }
 
     @Override

@@ -1,13 +1,17 @@
 package fuzs.strawstatues.common.init;
 
-import fuzs.puzzleslib.common.api.init.v3.registry.RegistryManager;
+import com.mojang.serialization.MapCodec;
+import fuzs.puzzleslib.common.api.init.v4.registrar.RegistryManager;
 import fuzs.statuemenus.common.api.v1.world.inventory.StatueMenu;
 import fuzs.strawstatues.common.StrawStatues;
 import fuzs.strawstatues.common.core.Proxy;
+import fuzs.strawstatues.common.core.dispenser.StrawStatueDispenseBehavior;
 import fuzs.strawstatues.common.world.entity.decoration.StrawStatue;
 import fuzs.strawstatues.common.world.item.StrawStatueItem;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.dispenser.DispenseBehavior;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.syncher.EntityDataSerializer;
 import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.EntityType;
@@ -25,9 +29,14 @@ public class ModRegistry {
                 return builder.persistent(PlayerSkin.Patch.MAP_CODEC.codec())
                         .networkSynchronized(PlayerSkin.Patch.STREAM_CODEC);
             });
+    public static final Holder.Reference<MapCodec<? extends DispenseBehavior>> STRAW_STATUE_DISPENSE_BEHAVIOR_TYPE = REGISTRIES.register(
+            Registries.DISPENSE_BEHAVIOR_TYPE,
+            "straw_statue",
+            () -> StrawStatueDispenseBehavior.MAP_CODEC);
     public static final Holder.Reference<Item> STRAW_STATUE_ITEM = REGISTRIES.registerItem("straw_statue",
             StrawStatueItem::new,
-            () -> new Item.Properties().stacksTo(16));
+            () -> new Item.Properties().stacksTo(16)
+                    .dispensed(ModDispenseBehaviors.STRAW_STATUE_DISPENSE_BEHAVIOR));
     public static final Holder.Reference<EntityType<StrawStatue>> STRAW_STATUE_ENTITY_TYPE = REGISTRIES.registerEntityType(
             "straw_statue",
             () -> {

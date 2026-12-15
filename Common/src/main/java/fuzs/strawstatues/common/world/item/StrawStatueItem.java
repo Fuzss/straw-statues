@@ -69,7 +69,7 @@ public class StrawStatueItem extends Item {
                                 strawStatue.getX(),
                                 strawStatue.getY(),
                                 strawStatue.getZ(),
-                                SoundEvents.GRASS_PLACE,
+                                SoundEvents.GRASS.placeSound().orElseThrow(),
                                 SoundSource.BLOCKS,
                                 0.75F,
                                 0.8F);
